@@ -89,3 +89,10 @@
 
 ## Körmaskin för dagligt ping – 2026-11-03
 - Det dagliga portfölj-pinget kl. 09.00 Europe/Stockholm ska köras på Mac mini. Magnus visade en skärmbild där Mac mini rapporterar aktiv automation och verifierad åtkomst. MacBook Airs motsvarande automation (atp-ping-var-sj-tte-timme) är nu pausad och statusen verifierad lokalt, så den inte kör parallellt. Manuella ping kan fortsatt göras från projektet.
+
+## Webbdrift – 2026-12-02
+- pi-apache sköter Apache, statiska filer i /var/www/html/vitel och HTTPS för tennis.egelberg.se. /api vidarebefordras till ATP-API:t på pi-kato, 192.168.86.41:3004. Routerns TCP 80/443 pekar på pi-apache (192.168.86.38 vid ändringen).
+- atp-service kör via befintlig PM2 på pi-kato med ATP_BIND_HOST=192.168.86.41. commands/serve.js använder variabeln för lyssningsadress och behåller 127.0.0.1 som standard.
+- Pi-apache har inga appservrar, PM2, Node.js eller appkällprojekt. SSH och Certbot behålls för administration och HTTPS. Apache/Certbot är avinstallerade på pi-kato.
+- Övriga nio Kato-jobb, import/odds/MQTT, är oförändrade. Databasen är fortsatt pi-sql; inga data eller portföljposter har flyttats. Bindningar och proxyadresser måste ses över om Pi-enheternas IP-adresser ändras.
+- Verifierat med 20 publika HTTPS-kontroller inklusive API/databasfråga; svaren matchar tidigare drift. Detta är den slutliga uppdelningen som Magnus uttryckligen godkände.
