@@ -26,6 +26,8 @@ Only when the user explicitly asks to replace or refresh existing images, append
 
 ## Fetch images
 
+Only official ATP images are permitted (Magnus, 2026-12-22). Never substitute photos from universities, federations, news sites, social media or image generation. If ATP has no portrait, retain/import its official silhouette with placeholder=1 and report the limitation.
+
 Use Codex's in-app browser through the available computer-use tooling. Do not launch Chrome with Playwright and do not use `curl`, Node HTTP, or the backend image proxy; ATP's Cloudflare configuration returns challenges or HTTP 403 for those routes.
 
 1. If the selection contains players, open one hidden in-app browser tab at `https://www.atptour.com/en/players/x/<lowercase-id>/overview`.
