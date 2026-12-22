@@ -40,6 +40,7 @@ model in `WIN_PROBABILITY_GPT`.
 
 `bets` ingår nu som oförändrad live-struktur för pappersportföljen. `bets.sql` är en separat strukturreferens; inga raddata versioneras. MATCH_LOOKUP finns också i bootstrap-schemat. Kör aldrig hela bootstrap-dumpen mot befintlig produktion vid verifiering.
 
-`headshots` stores player PNGs as MEDIUMBLOB, with a logical players.id key,
-a silhouette flag and UTC update timestamp. Migration 021 adds only this table.
+`avatar` stores player PNGs as MEDIUMBLOB, with a logical players.id key,
+a silhouette flag and UTC update timestamp. Migration 021 creates the historical headshots table; migration 022 renames it
+and its metadata columns without changing image data.
 Use scripts/import-headshots.js to import images transactionally.

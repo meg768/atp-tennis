@@ -9,7 +9,7 @@ or `information_schema` for fields not covered here.
 | Object | Key and purpose |
 | --- | --- |
 | `players` | `id`: ATP player ID such as `S0AG`; current player attributes |
-| `headshots` | `player`: ATP ID, `image`: PNG MEDIUMBLOB, `is_placeholder`, `updated_at` in UTC |
+| `avatar` | `player`: ATP ID, `image`: PNG MEDIUMBLOB, `placeholder`, `timestamp` in UTC |
 | `events` | `id`: tournament edition, such as `2026-9410` |
 | `matches` | `id`: match identifier; links to one event and two players |
 | `flatly` | Joined view of matches, events, and both player names |

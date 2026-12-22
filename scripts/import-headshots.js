@@ -18,7 +18,12 @@ async function main() {
 	const paths = args.filter(arg => arg !== '--refresh');
 	if (paths.some(arg => arg.startsWith('--'))) throw new Error('Usage: import-headshots.js [file|directory ...] [--player ID] [--refresh]');
 	if (player && paths.length !== 1) throw new Error('--player requires exactly one image file.');
-	const files = (paths.length ? paths : [path.join(root, 'headshots')]).flatMap(filename =>
+	if (!paths.length) {
+		console.error('Usage: import-headshots.js <file|directory ...> [--player ID] [--refresh]');
+		process.exitCode = 1;
+		return;
+	}
+	const files = paths.flatMap(filename =>
 		fs.statSync(filename).isDirectory() ? fs.readdirSync(filename).filter(name => /\.png$/i.test(name)).sort().map(name => path.join(filename, name)) : [filename]);
 	if (player && files.length !== 1) throw new Error('--player requires exactly one image file.');
 	loadEnvironment(root);
@@ -27,7 +32,7 @@ async function main() {
 	const summary = { imported: 0, skipped: 0, placeholders: 0, failed: [] };
 	try {
 		await mysql.connect();
-		await mysql.query('SELECT player FROM headshots LIMIT 0');
+		await mysql.query('SELECT player FROM avatar LIMIT 0');
 		await mysql.query('START TRANSACTION');
 		const players = new Set((await mysql.query('SELECT id FROM players')).map(row => row.id.toUpperCase()));
 		for (const filename of files) {
@@ -35,7 +40,7 @@ async function main() {
 			try {
 				if (!players.has(id.toUpperCase())) throw new Error('Unknown ATP player ID.');
 				const result = await saveImage(mysql, id, fs.readFileSync(filename), refresh);
-				if (result.changed) { summary.imported++; if (result.is_placeholder) summary.placeholders++; }
+				if (result.changed) { summary.imported++; if (result.placeholder) summary.placeholders++; }
 				else summary.skipped++;
 			} catch (error) { summary.failed.push({ player: id, error: 'Image validation or database write failed.' }); }
 		}

@@ -30,13 +30,13 @@ async function saveImage(mysql, player, image, refresh = false) {
 	if (!/^[a-z0-9]+$/i.test(player)) throw new Error('Invalid ATP player ID.');
 	const placeholder = validateImage(image);
 	const result = await mysql.query({
-		sql: `INSERT INTO headshots (player, image, is_placeholder, updated_at)
+		sql: `INSERT INTO avatar (player, image, placeholder, \`timestamp\`)
 			SELECT id, ?, ?, UTC_TIMESTAMP() FROM players WHERE id = ?
-			${refresh ? '' : 'AND NOT EXISTS (SELECT 1 FROM headshots WHERE player = ?)'}
-			ON DUPLICATE KEY UPDATE ${refresh ? 'image = VALUES(image), is_placeholder = VALUES(is_placeholder), updated_at = VALUES(updated_at)' : 'player = VALUES(player)'}`,
+			${refresh ? '' : 'AND NOT EXISTS (SELECT 1 FROM avatar WHERE player = ?)'}
+			ON DUPLICATE KEY UPDATE ${refresh ? 'image = VALUES(image), placeholder = VALUES(placeholder), `timestamp` = VALUES(`timestamp`)' : 'player = VALUES(player)'}`,
 		format: [image, Number(placeholder), player.toUpperCase(), ...(refresh ? [] : [player.toUpperCase()])]
 	});
-	return { changed: result.affectedRows > 0, is_placeholder: placeholder };
+	return { changed: result.affectedRows > 0, placeholder };
 }
 
 function createHandler(mysql, log = console.error) {
@@ -44,7 +44,7 @@ function createHandler(mysql, log = console.error) {
 		const id = String(request.params.id || '').trim().replace(/[^a-z0-9]/gi, '').toUpperCase();
 		if (!id) return response.status(400).json({ error: 'Player id is required.' });
 		try {
-			const rows = await mysql.query({ sql: 'SELECT image FROM headshots WHERE player = ?', format: [id] });
+			const rows = await mysql.query({ sql: 'SELECT image FROM avatar WHERE player = ?', format: [id] });
 			if (!rows.length) return response.status(404).json({ error: 'Player headshot is not available.' });
 			response.type('image/png');
 			response.setHeader('Content-Disposition', `inline; filename="${id}.png"`);

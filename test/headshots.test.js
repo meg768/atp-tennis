@@ -5,9 +5,9 @@ const express = require('express');
 const { validateImage, createHandler } = require('../src/headshots');
 
 test('validates PNG dimensions and identifies the ATP silhouette', () => {
-	const portrait = fs.readFileSync(require.resolve('../headshots/S0AG.png'));
+	const portrait = fs.readFileSync(require.resolve('./fixtures/avatar/S0AG.png'));
 	assert.equal(validateImage(portrait), false);
-	assert.equal(validateImage(fs.readFileSync(require.resolve('../headshots/A007.png'))), true);
+	assert.equal(validateImage(fs.readFileSync(require.resolve('./fixtures/avatar/A007.png'))), true);
 	assert.throws(() => validateImage(Buffer.from('not PNG')));
 	const wrongSize = Buffer.from(portrait);
 	wrongSize.writeUInt32BE(0, 16);
@@ -15,7 +15,7 @@ test('validates PNG dimensions and identifies the ATP silhouette', () => {
 });
 
 test('headshot HTTP endpoint serves database bytes, cache headers, 404 and safe errors', async () => {
-	const image = fs.readFileSync(require.resolve('../headshots/S0AG.png'));
+	const image = fs.readFileSync(require.resolve('./fixtures/avatar/S0AG.png'));
 	const mysql = { query: async ({ format }) => {
 		if (format[0] === 'ERROR') throw new Error('private database details');
 		return format[0] === 'S0AG' ? [{ image }] : [];

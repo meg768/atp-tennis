@@ -48,7 +48,7 @@ async function main() {
 			`,
 			format: [count]
 		});
-		stored = await mysql.query('SELECT player FROM headshots');
+		stored = await mysql.query('SELECT player FROM avatar');
 	} finally {
 		await mysql.disconnect();
 	}

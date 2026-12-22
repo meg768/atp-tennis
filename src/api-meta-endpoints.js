@@ -86,7 +86,7 @@ class ApiMetaEndpoints extends Api {
 					params: {
 						id: 'string, required, ATP player id such as S0AG'
 					},
-					description: 'Returns a PNG from the headshots database table, or 404 when missing.',
+					description: 'Returns a PNG from the avatar database table, or 404 when missing.',
 					response: {
 						shape: 'raw png'
 					}

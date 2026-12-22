@@ -173,7 +173,7 @@ Endpoints (from `commands/serve.js`):
 - `GET /api/player/search`
 - `GET /api/player/lookup`
 - `GET /api/player/:id/headshot`
-  Returns a PNG from MariaDB `headshots`, or 404 when it is missing.
+  Returns a PNG from MariaDB `avatar`, or 404 when it is missing.
 - `GET /api/oddset`
 - `GET /api/odds`
 - `POST /api/odds/matches`
@@ -340,15 +340,16 @@ Kompletteringen ingår i insamlarens befintliga transaktion och databaslås. Ett
 
 ### Player headshots in MariaDB
 
-`headshots` stores one PNG per ATP ID (`player`, `image`,
-`is_placeholder`, `updated_at` in UTC). Apply only migration
-`database/migrations/021_create_headshots.sql` to an existing database; never run
+`avatar` stores one PNG per ATP ID (`player`, `image`,
+`placeholder`, `timestamp` in UTC). For an existing file-based installation, apply migration 021 followed by
+`database/migrations/022_rename_headshots_to_avatar.sql`. If headshots already
+exists, apply only migration 022. Never run
 schema.sql against production. The API URL and one-day cache remain unchanged.
 
-Import existing files: `node scripts/import-headshots.js`.
+Import files from an explicit source: `node scripts/import-headshots.js /absolute/image/directory`.
 Import a browser asset: `node scripts/import-headshots.js /absolute/asset/path --player S0AG`.
 Existing database images are preserved; append `--refresh` only to explicitly
 replace them. Imports validate all images and roll back the batch on failure.
-The original files are retained as migration input; the API does not read them.
+Source files are read only as import input; images are stored in MariaDB. No local image archive is required.
 Tools reuse src/mysql.js and load project MYSQL_* settings or the private local
 ATP_TENNIS_ENV_FILE / ~/.config/atp-tennis/.env DB_* settings.
