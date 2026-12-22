@@ -2,7 +2,6 @@
 
 const fs = require('fs');
 const path = require('path');
-const { createRequire } = require('node:module');
 
 const repositoryRoot = process.cwd();
 const args = process.argv.slice(2);
@@ -27,8 +26,7 @@ if (!fs.existsSync(path.join(repositoryRoot, 'src/mysql.js')) ||
 	process.exit(1);
 }
 
-const repositoryRequire = createRequire(path.join(repositoryRoot, 'package.json'));
-repositoryRequire('dotenv').config({ path: path.join(repositoryRoot, '.env') });
+require(path.join(repositoryRoot, 'src/headshots')).loadEnvironment(repositoryRoot);
 
 const mysql = require(path.join(repositoryRoot, 'src/mysql'));
 mysql.log = () => {};
@@ -36,6 +34,7 @@ mysql.error = () => {};
 
 async function main() {
 	let players;
+	let stored;
 
 	try {
 		await mysql.connect();
@@ -49,6 +48,7 @@ async function main() {
 			`,
 			format: [count]
 		});
+		stored = await mysql.query('SELECT player FROM headshots');
 	} finally {
 		await mysql.disconnect();
 	}
@@ -57,11 +57,8 @@ async function main() {
 		throw new Error(`Database returned ${players.length} ranked players; expected ${count}.`);
 	}
 
-	const headshotsDirectory = path.join(repositoryRoot, 'headshots');
-	const missingPlayers = players.filter(player => {
-		const filename = `${String(player.id).toUpperCase()}.png`;
-		return !fs.existsSync(path.join(headshotsDirectory, filename));
-	});
+	const existing = new Set(stored.map(row => String(row.player).toUpperCase()));
+	const missingPlayers = players.filter(player => !existing.has(String(player.id).toUpperCase()));
 	const selectedPlayers = refresh ? players : missingPlayers;
 
 	console.log(JSON.stringify({

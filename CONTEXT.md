@@ -1,5 +1,12 @@
 # Projektkontext
 
+## Spelarporträtt i MariaDB – 2026-12-22
+- Magnus godkände tabellen `headshots` med `player` (primärnyckel/logisk players.id), `image` (MEDIUMBLOB/PNG), `is_placeholder` och `updated_at` i UTC. Skäl: central lagring så nya bilder blir tillgängliga utan filkopiering till pi-kato. Filer som permanent källa ersätts av databasen.
+- Migration 021 är körd. 572 befintliga bilder importerades transaktionellt och samtliga SHA-256 matchar källfilerna; 86 är ATP:s standardsilhuett. Fyra befintliga porträtt är 1000 × 1000; originalupplösningen bevaras, formatet är PNG. Lokala filer behålls som importunderlag.
+- `GET /api/player/:id/headshot` läser endast MariaDB och behåller URL, PNG, 404 vid saknad bild och ett dygns publik cache. API-koden är driftsatt på pi-kato med säkerhetskopia under `work/headshots-before-20261222T2215/before.tar`; bara atp-service startades om. Ingen frontendändring.
+- `scripts/import-headshots.js` importerar filer/kataloger, eller ett bundlat browser-asset med `--player ID`. Befintliga bilder bevaras; ersättning kräver `--refresh`. Ett fel rullar tillbaka hela importen. Repots och den gemensamma atp-headshots-skillen kontrollerar nu databasrader och sparar genom importverktyget.
+- Verifierat: Node-tester inklusive tillfälliga MariaDB-tabeller, Python-tester, strukturåterställning i tillfällig tabell samt publika bildanrop för befintligt porträtt, ny bild som saknas på serverns disk, högupplöst bild, silhuett och saknad spelare.
+
 ## Turneringens namn i oddsinsamlingen – 2026-11-10
 - `EVENT_LOOKUP(matchdatum, namn)` är skapad i MariaDB och migration 019 är körd. Funktionen använder samma datumfönster som `MATCH_LOOKUP`, prövar exakt namn eller id först och returnerar `NULL` vid oklarhet. Magnus vill att turneringskopplingar hålls utanför `settings`.
 - Migration 020 förfinar flertydiga namnträffar. Då används 10 dagar från start för ATP-250, ATP-500 och Challenger och 14 dagar för övriga. Funktionen väljer en entydig upplaga som har startat. Den bredare gränsen gäller fortsatt när det bara finns en kandidat. `Rom` den 4–5 maj 2026 ger `2026-416`. Verifierat i produktion mot 105 sparade oddsrader.
@@ -8,7 +15,7 @@
 ## Backtest med TA-gräns – 2026-11-10
 - En fast insats på 100 kr när spelarens sparade TA-odds var strikt under 1,80 gav −1 217 kr netto på 70 spel (−17,39 %) med avräkning till sparat Oddset-pris. Urvalet täcker 29 oktober–8 november. Stockholmsraderna saknade sparade TA-odds vid uttaget. [Backtestrapport](analysis/backtest-ta-under-1-80-2026-11-10/rapport.md)
 
-## Driftsättning av spelarporträtt – 2026-11-09
+## Driftsättning av spelarporträtt – 2026-11-09 (ersatt av databaslagring 2026-12-22)
 - `atp-service` läser `headshots/<ATP-ID>.png` vid varje anrop. För en ny bild räcker det att uppdatera körkopian på pi-kato och verifiera bild-API:t. För Leo Borg (`B0JG`) gav API:t HTTP 200 med rätt PNG direkt efter fast-forward, med samma tjänste-PID.
 
 ## Daglig matchanalys – 2026-11-08

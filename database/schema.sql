@@ -100,6 +100,14 @@ CREATE TABLE `odds` (
   CONSTRAINT `odds_valid_prices` CHECK (`player_oddset` > 0 and `opponent_oddset` > 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='Latest known Svenska Spel data per unique event; id is provider event ID; times UTC';
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `headshots`;
+CREATE TABLE `headshots` (
+  `player` varchar(32) NOT NULL COMMENT 'ATP player ID; players.id',
+  `image` mediumblob NOT NULL COMMENT 'PNG image; original dimensions',
+  `is_placeholder` tinyint(1) NOT NULL DEFAULT 0,
+  `updated_at` datetime NOT NULL DEFAULT current_timestamp() COMMENT 'UTC: last image update',
+  PRIMARY KEY (`player`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 DROP TABLE IF EXISTS `players`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;

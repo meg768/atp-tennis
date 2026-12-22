@@ -39,3 +39,7 @@ model in `WIN_PROBABILITY_GPT`.
 - This folder is for schema-level files, not runtime data dumps.
 
 `bets` ingår nu som oförändrad live-struktur för pappersportföljen. `bets.sql` är en separat strukturreferens; inga raddata versioneras. MATCH_LOOKUP finns också i bootstrap-schemat. Kör aldrig hela bootstrap-dumpen mot befintlig produktion vid verifiering.
+
+`headshots` stores player PNGs as MEDIUMBLOB, with a logical players.id key,
+a silhouette flag and UTC update timestamp. Migration 021 adds only this table.
+Use scripts/import-headshots.js to import images transactionally.

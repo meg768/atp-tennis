@@ -173,7 +173,7 @@ Endpoints (from `commands/serve.js`):
 - `GET /api/player/search`
 - `GET /api/player/lookup`
 - `GET /api/player/:id/headshot`
-  Returns a locally stored PNG from `headshots/`, or 404 when it is missing.
+  Returns a PNG from MariaDB `headshots`, or 404 when it is missing.
 - `GET /api/oddset`
 - `GET /api/odds`
 - `POST /api/odds/matches`
@@ -337,3 +337,18 @@ Migration 018 (`database/migrations/018_rename_event_name.sql`) byter `odds.tour
 ATP-events och matcher importeras per dygn. Odds kan sparas innan upplagan eller spelarna finns i databasen. Vid varje lyckad insamling kompletteras därför saknade `event`, `player` och `opponent` på redan sparade rader, även efter matchstart och när matchen lämnat Svenska Spels flöde. Samma entydiga namn/id, alias och datumfönster som vid prematch används; tvetydiga träffar lämnas NULL. Befintliga kopplingar, namn, tider och alla priser bevaras. TA räknas aldrig retroaktivt. Ingen ATP-turnering, spelare eller match skapas av kompletteringen.
 
 Kompletteringen ingår i insamlarens befintliga transaktion och databaslås. Ett giltigt tomt flöde kompletterar också metadata; hämtfel gör inga skrivningar. Node använder `database/reconcile-odds.sql`; Python använder samma SQL i `reconcile_odds.sql`. Funktionen är driftsatt på pi-kato och verifierad med MariaDB-integrationstester samt verklig insamling.
+
+### Player headshots in MariaDB
+
+`headshots` stores one PNG per ATP ID (`player`, `image`,
+`is_placeholder`, `updated_at` in UTC). Apply only migration
+`database/migrations/021_create_headshots.sql` to an existing database; never run
+schema.sql against production. The API URL and one-day cache remain unchanged.
+
+Import existing files: `node scripts/import-headshots.js`.
+Import a browser asset: `node scripts/import-headshots.js /absolute/asset/path --player S0AG`.
+Existing database images are preserved; append `--refresh` only to explicitly
+replace them. Imports validate all images and roll back the batch on failure.
+The original files are retained as migration input; the API does not read them.
+Tools reuse src/mysql.js and load project MYSQL_* settings or the private local
+ATP_TENNIS_ENV_FILE / ~/.config/atp-tennis/.env DB_* settings.

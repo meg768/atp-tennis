@@ -119,22 +119,7 @@ class Module extends Command {
 			return response.sendFile(flagPath);
 		});
 
-		app.get('/api/player/:id/headshot', (request, response) => {
-			const id = String(request.params.id || '').trim().replace(/[^a-z0-9]/gi, '').toUpperCase();
-			if (!id) {
-				return response.status(400).json({ error: 'Player id is required.' });
-			}
-
-			const headshotPath = path.resolve(__dirname, `../headshots/${id}.png`);
-			if (!fs.existsSync(headshotPath)) {
-				return response.status(404).json({ error: 'Player headshot is not available.' });
-			}
-
-			response.type('image/png');
-			response.setHeader('Content-Disposition', `inline; filename="${id}.png"`);
-			response.setHeader('Cache-Control', 'public, max-age=86400');
-			return response.sendFile(headshotPath);
-		});
+		app.get('/api/player/:id/headshot', require('../src/headshots').createHandler(this.mysql, this.log));
 
 		app.get('/api/meta/endpoints', async (request, response) => {
 			return this.execute(request, response, async () => {
